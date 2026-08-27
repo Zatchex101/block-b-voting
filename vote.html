@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undian Rasmi - eIsland Blok B</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root { --primary: #113f48; --accent: #195b65; --bg: #f2f4f3; --card-bg: #ffffff; --text-color: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text-color); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .card { background-color: var(--card-bg); width: 100%; max-width: 600px; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        h2 { text-align: center; color: var(--primary); font-size: 1.2rem; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; font-size: 0.8rem; margin-bottom: 20px; }
+        .section-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .section-title { font-weight: bold; color: var(--primary); margin-bottom: 10px; font-size: 0.95rem; border-bottom: 2px solid var(--primary); padding-bottom: 4px; text-transform: uppercase; }
+        .candidate-option { display: flex; align-items: center; margin-bottom: 8px; font-size: 0.9rem; cursor: pointer; }
+        .candidate-option input { margin-right: 10px; accent-color: var(--accent); }
+        .btn-primary { background-color: var(--primary); color: white; border: none; width: 100%; padding: 12px; font-size: 0.95rem; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+        #error-msg { color: #e74c3c; font-size: 0.8rem; text-align: center; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Undian Jawatankuasa eIsland Blok B</h2>
+        <div class="subtitle" id="voterInfo">Memuatkan maklumat pengundi...</div>
+
+        <form id="ballotForm">
+            <div id="dynamicBallotContainer">Memuatkan senarai calon...</div>
+            <div id="error-msg"></div>
+            <button type="submit" class="btn-primary" id="submitVoteBtn">Hantar Undian Rasmi</button>
+        </form>
+    </div>
+
+    <script>
+        const unit = sessionStorage.getItem('voter_unit');
+        const name = sessionStorage.getItem('voter_name');
+        
+        if (!unit) {
+            alert('Sila daftar maklumat unit anda terlebih dahulu.');
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('voterInfo').textContent = `Pengundi: ${name} (${unit})`;
+        }
+
+        const SUPABASE_URL = 'https://supabase.com/dashboard/project/exkbsgkxujxnzduektlw/';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4a2JzZ2t4dWp4bnpkdWVrdGx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NDA1NzcsImV4cCI6MjEwMzQxNjU3N30.8CyrjrLts7VPQDfgmQYSTgci1ff94yITyTEuZTfdONY';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function loadCandidates() {
+            const { data: candidates, error } = await supabaseClient.from('candidates').select('*');
+            if (error) {
+                document.getElementById('dynamicBallotContainer').innerHTML = '<p style="color:red;">Ralat memuatkan calon.</p>';
+                return;
+            }
+
+            let grouped = {};
+            candidates.forEach(c => {
+                if (!grouped[c.portfolio]) grouped[c.portfolio] = [];
+                grouped[c.portfolio].push(c);
+            });
+
+            let html = '';
+            for (let portfolio in grouped) {
+                html += `
+                    <div class="section-box">
+                        <div class="section-title">${portfolio}</div>
+                `;
+                grouped[portfolio].forEach(cand => {
+                    let val = `${cand.candidate_name} (${cand.unit_id})`;
+                    html += `
+                        <label class="candidate-option">
+                            <input type="radio" name="${portfolio}" value="${val}" required>
+                            ${val}
+                        </label>
+                    `;
+                });
+                html += `</div>`;
+            }
+            document.getElementById('dynamicBallotContainer').innerHTML = html;
+        }
+
+        document.getElementById('ballotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitVoteBtn');
+            btn.disabled = true;
+            btn.textContent = 'Menghantar Undi...';
+
+            let voteData = {
+                resident_name: name,
+                unit_number: unit,
+                resident_email: sessionStorage.getItem('voter_email')
+            };
+
+            const radios = document.querySelectorAll('input[type="radio"]:checked');
+            radios.forEach(radio => {
+                voteData[radio.name] = radio.value;
+            });
+
+            const { error } = await supabaseClient.from('votes').insert([voteData]);
+
+            if (error) {
+                document.getElementById('error-msg').textContent = 'Ralat: Unit ini mungkin telah mengundi sebelum ini.';
+                btn.disabled = false;
+                btn.textContent = 'Hantar Undian Rasmi';
+            } else {
+                window.location.href = 'success.html';
+            }
+        });
+
+        loadCandidates();
+    </script>
+</body>
+</html>

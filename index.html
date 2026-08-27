@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Undian Penduduk eIsland Blok B</title>
+    <style>
+        :root { --primary: #113f48; --accent: #195b65; --bg: #f2f4f3; --card-bg: #ffffff; --text-color: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text-color); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .card { background-color: var(--card-bg); width: 100%; max-width: 500px; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        .header-icon { text-align: center; color: #d9534f; font-size: 1.5rem; margin-bottom: 5px; }
+        h2 { text-align: center; color: var(--primary); font-size: 1.2rem; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; font-size: 0.8rem; margin-bottom: 20px; }
+        .steps { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; font-size: 0.8rem; }
+        .step { display: flex; align-items: center; gap: 5px; color: #95a5a6; }
+        .step.active { color: var(--primary); font-weight: bold; }
+        .step-num { width: 20px; height: 20px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+        .step.active .step-num { background: var(--primary); color: white; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.75rem; font-weight: bold; color: #7f8c8d; margin-bottom: 5px; text-transform: uppercase; }
+        input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
+        .format-hint { font-size: 0.7rem; color: #94a3b8; margin-top: 4px; }
+        .btn-primary { background-color: var(--primary); color: white; border: none; width: 100%; padding: 12px; font-size: 0.95rem; font-weight: bold; border-radius: 6px; cursor: pointer; margin-bottom: 10px; }
+        .btn-secondary { background-color: transparent; color: var(--primary); border: 1px solid var(--primary); width: 100%; padding: 10px; font-size: 0.95rem; border-radius: 6px; text-align: center; text-decoration: none; display: block; box-sizing: border-box; margin-bottom: 8px; }
+        .btn-admin { background-color: #f8fafc; color: #64748b; border: 1px dashed #cbd5e1; width: 100%; padding: 8px; font-size: 0.85rem; border-radius: 6px; text-align: center; text-decoration: none; display: block; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header-icon">🛡️</div>
+        <h2>Sistem Undian Penduduk eIsland Blok B Edisi 2026/2027</h2>
+        <div class="subtitle">Tempoh mengundi: 22 Ogo, 09:00 PG – 22 Ogo, 06:00 PTG</div>
+
+        <div class="steps">
+            <div class="step active"><span class="step-num">1</span> Daftar</div>
+            <div class="step"><span class="step-num">2</span> Undi</div>
+            <div class="step"><span class="step-num">3</span> Selesai</div>
+        </div>
+
+        <form id="registerForm">
+            <div class="form-group">
+                <label>Nama Penuh</label>
+                <input type="text" id="fullName" required placeholder="Masukkan nama penuh">
+            </div>
+            <div class="form-group">
+                <label>Emel</label>
+                <input type="email" id="email" required placeholder="nama@email.com">
+            </div>
+            <div class="form-group">
+                <label>No. Unit / ID</label>
+                <input type="text" id="unitNo" required placeholder="B-02-03">
+                <div class="format-hint">Format: B-02-03, B-13A-05 atau B-G-05 (tingkat bawah)</div>
+            </div>
+            <button type="submit" class="btn-primary">Semak & Mula Mengundi</button>
+            <a href="results.html" class="btn-secondary">Lihat Keputusan Undian</a>
+            <a href="admin.html" class="btn-admin">Super Admin Login</a>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            sessionStorage.setItem('voter_unit', document.getElementById('unitNo').value.trim());
+            sessionStorage.setItem('voter_name', document.getElementById('fullName').value.trim());
+            sessionStorage.setItem('voter_email', document.getElementById('email').value.trim());
+            window.location.href = 'vote.html';
+        });
+    </script>
+</body>
+</html>

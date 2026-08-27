@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Super Admin - eIsland Blok B</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root { --primary: #113f48; --accent: #195b65; --danger: #e74c3c; --bg: #f2f4f3; --card-bg: #ffffff; --text-color: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text-color); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { max-width: 900px; width: 100%; background-color: var(--card-bg); padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); display: none; }
+        h2 { color: var(--primary); font-size: 1.2rem; margin-bottom: 5px; }
+        .subtitle { font-size: 0.8rem; color: #7f8c8d; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.85rem; margin-bottom: 25px; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        .btn { padding: 6px 10px; font-size: 0.75rem; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-edit { background-color: #f39c12; color: white; margin-right: 5px; }
+        .btn-delete { background-color: var(--danger); color: white; }
+        .btn-primary { background-color: var(--primary); color: white; padding: 10px 15px; margin-bottom: 15px; border-radius: 6px; cursor: pointer; border: none; font-weight: bold; }
+        .modal { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 100%; max-width: 380px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.75rem; font-weight: bold; margin-bottom: 4px; color: var(--primary); }
+        input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; }
+        .back-link { display: inline-block; margin-top: 10px; font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: bold; }
+        #loginError { color: #e74c3c; font-size: 0.75rem; text-align: center; margin-top: 8px; }
+    </style>
+</head>
+<body>
+
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <h3 style="margin-top:0; font-size:1.1rem; color:var(--primary); text-align:center;">Admin Authentication</h3>
+            <p style="font-size:0.8rem; color:#64748b; text-align:center; margin-bottom:15px;">Sila masukkan kata laluan admin.</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Kata Laluan</label>
+                    <input type="password" id="adminPassword" required placeholder="password">
+                </div>
+                <div id="loginError"></div>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Log Masuk</button>
+                <a href="index.html" class="btn" style="width:100%; background:#cbd5e1; margin-top:5px; text-align:center; display:block; box-sizing:border-box; text-decoration:none; color:#333;">Kembali</a>
+            </form>
+        </div>
+    </div>
+
+    <div class="container" id="adminDashboard">
+        <h2>Super Admin Portal - Urus Calon</h2>
+        <div class="subtitle">Tambah, kemaskini, atau padam senarai calon undian</div>
+
+        <button class="btn btn-primary" onclick="openCandidateModal()">+ Tambah Calon Baru</button>
+
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Portfolio</th>
+                        <th>Nama Calon</th>
+                        <th>No. Unit ID</th>
+                        <th>Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody id="candidatesTableBody"></tbody>
+            </table>
+        </div>
+
+        <a href="index.html" class="back-link">← Kembali ke Halaman Utama</a>
+    </div>
+
+    <div class="modal" id="candidateModal" style="display: none;">
+        <div class="modal-content">
+            <h3 id="modalTitle" style="margin-top:0; font-size:1rem; color:var(--primary);">Tambah Calon</h3>
+            <form id="candidateForm">
+                <input type="hidden" id="candidateId">
+                <div class="form-group">
+                    <label>Portfolio</label>
+                    <select id="editPortfolio">
+                        <option value="pengerusi">pengerusi</option>
+                        <option value="bendahari">bendahari</option>
+                        <option value="keselamatan">keselamatan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Nama Calon</label>
+                    <input type="text" id="editCandidateName" required placeholder="Nama penuh">
+                </div>
+                <div class="form-group">
+                    <label>No. Unit ID</label>
+                    <input type="text" id="editUnitId" required placeholder="B-02-03">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Simpan Calon</button>
+                <button type="button" class="btn" style="width:100%; background:#cbd5e1; margin-top:5px;" onclick="closeCandidateModal()">Batal</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_SECRET_PASSWORD = 'password';
+        const SUPABASE_URL = 'https://supabase.com/dashboard/project/exkbsgkxujxnzduektlw/';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4a2JzZ2t4dWp4bnpkdWVrdGx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NDA1NzcsImV4cCI6MjEwMzQxNjU3N30.8CyrjrLts7VPQDfgmQYSTgci1ff94yITyTEuZTfdONY';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('adminPassword').value === ADMIN_SECRET_PASSWORD) {
+                document.getElementById('loginModal').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                loadCandidatesAdmin();
+            } else {
+                document.getElementById('loginError').textContent = 'Kata laluan salah.';
+            }
+        });
+
+        async function loadCandidatesAdmin() {
+            const { data: candidates, error } = await supabaseClient.from('candidates').select('*').order('portfolio');
+            const tbody = document.getElementById('candidatesTableBody');
+            
+            if (error) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color:red; text-align:center;">Ralat memuatkan data.</td></tr>`;
+                return;
+            }
+
+            if (candidates.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">Tiada calon dijumpai.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = candidates.map(c => `
+                <tr>
+                    <td>${c.portfolio}</td>
+                    <td>${c.candidate_name}</td>
+                    <td>${c.unit_id}</td>
+                    <td>
+                        <button class="btn btn-edit" onclick='openCandidateModal(${JSON.stringify(c)})'>Edit</button>
+                        <button class="btn btn-delete" onclick="deleteCandidate(${c.id})">Padam</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openCandidateModal(c = null) {
+            if (c && c.id) {
+                document.getElementById('modalTitle').textContent = 'Kemas Kini Calon';
+                document.getElementById('candidateId').value = c.id;
+                document.getElementById('editPortfolio').value = c.portfolio;
+                document.getElementById('editCandidateName').value = c.candidate_name;
+                document.getElementById('editUnitId').value = c.unit_id;
+            } else {
+                document.getElementById('modalTitle').textContent = 'Tambah Calon Baru';
+                document.getElementById('candidateId').value = '';
+                document.getElementById('editCandidateName').value = '';
+                document.getElementById('editUnitId').value = '';
+            }
+            document.getElementById('candidateModal').style.display = 'flex';
+        }
+
+        function closeCandidateModal() {
+            document.getElementById('candidateModal').style.display = 'none';
+        }
+
+        document.getElementById('candidateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('candidateId').value;
+            const portfolio = document.getElementById('editPortfolio').value;
+            const candidate_name = document.getElementById('editCandidateName').value;
+            const unit_id = document.getElementById('editUnitId').value;
+
+            if (id) {
+                await supabaseClient.from('candidates').update({ portfolio, candidate_name, unit_id }).eq('id', id);
+            } else {
+                await supabaseClient.from('candidates').insert([{ portfolio, candidate_name, unit_id }]);
+            }
+
+            closeCandidateModal();
+            loadCandidatesAdmin();
+        });
+
+        async function deleteCandidate(id) {
+            if (confirm('Adakah anda pasti mahu memadam calon ini?')) {
+                await supabaseClient.from('candidates').delete().eq('id', id);
+                loadCandidatesAdmin();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Undian Selesai - eIsland Blok B</title>
+    <style>
+        :root { --primary: #113f48; --accent: #195b65; --bg: #f2f4f3; --card-bg: #ffffff; --text-color: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text-color); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .card { background-color: var(--card-bg); width: 100%; max-width: 450px; padding: 35px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); text-align: center; }
+        .success-icon { font-size: 3rem; color: #27ae60; margin-bottom: 15px; }
+        h2 { color: var(--primary); margin-bottom: 10px; }
+        p { color: #64748b; font-size: 0.9rem; margin-bottom: 25px; }
+        .btn-primary { background-color: var(--primary); color: white; border: none; width: 100%; padding: 12px; font-size: 0.95rem; font-weight: bold; border-radius: 6px; text-decoration: none; display: block; box-sizing: border-box; margin-bottom: 10px; }
+        .btn-secondary { background-color: transparent; color: var(--primary); border: 1px solid var(--primary); width: 100%; padding: 10px; font-size: 0.95rem; border-radius: 6px; text-decoration: none; display: block; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="success-icon">✅</div>
+        <h2>Undian Berjaya Direkodkan!</h2>
+        <p>Terima kasih kerana menunaikan tanggungjawab mengundi bagi Jawatankuasa eIsland Blok B.</p>
+        <a href="results.html" class="btn-primary">Lihat Keputusan Semasa</a>
+        <a href="index.html" class="btn-secondary" onclick="sessionStorage.clear()">Kembali ke Laman Utama</a>
+    </div>
+</body>
+</html>

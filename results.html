@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Keputusan Undian - eIsland Blok B</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root { --primary: #113f48; --accent: #0f766e; --bg: #f2f4f3; --card-bg: #ffffff; --text-color: #2c3e50; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text-color); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background-color: var(--card-bg); width: 100%; max-width: 650px; padding: 25px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+        h2 { color: var(--primary); font-size: 1.1rem; margin-bottom: 2px; }
+        .meta-info { font-size: 0.75rem; color: #64748b; margin-bottom: 15px; }
+        .category-header { background-color: var(--accent); color: white; padding: 8px 12px; font-weight: bold; font-size: 0.85rem; border-radius: 4px; margin-top: 15px; margin-bottom: 8px; text-transform: uppercase; }
+        .candidate-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+        .candidate-details { flex-grow: 1; }
+        .candidate-stats { font-weight: 600; font-size: 0.8rem; text-align: right; min-width: 100px; }
+        .progress-bar-container { background: #e2e8f0; border-radius: 4px; height: 6px; width: 100%; margin-top: 4px; overflow: hidden; }
+        .progress-bar { background: var(--accent); height: 100%; width: 0%; }
+        .back-link { display: block; text-align: center; margin-top: 20px; font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>KEPUTUSAN UNDIAN</h2>
+        <div class="subtitle" style="font-size: 0.85rem; font-weight: bold;">Sistem Undian Penduduk eIsland Blok B Edisi 2026/2027</div>
+        <div class="meta-info" id="totalVotesMeta">Jumlah pengundi direkod: Memuatkan...</div>
+
+        <div id="resultsContainer">Memuatkan keputusan...</div>
+
+        <a href="index.html" class="back-link">← Kembali ke Halaman Utama</a>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://supabase.com/dashboard/project/exkbsgkxujxnzduektlw/';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4a2JzZ2t4dWp4bnpkdWVrdGx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc4NDA1NzcsImV4cCI6MjEwMzQxNjU3N30.8CyrjrLts7VPQDfgmQYSTgci1ff94yITyTEuZTfdONY';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function fetchResults() {
+            const [votesRes, candRes] = await Promise.all([
+                supabaseClient.from('votes').select('*'),
+                supabaseClient.from('candidates').select('*')
+            ]);
+
+            if (votesRes.error || candRes.error) {
+                document.getElementById('resultsContainer').innerHTML = '<p style="color:red;">Ralat memuatkan keputusan.</p>';
+                return;
+            }
+
+            const votes = votesRes.data;
+            const candidates = candRes.data;
+            const totalVotes = votes.length;
+            document.getElementById('totalVotesMeta').textContent = `Jumlah pengundi direkod: ${totalVotes}`;
+
+            let tally = {};
+            candidates.forEach(c => {
+                if (!tally[c.portfolio]) tally[c.portfolio] = {};
+                let key = `${c.candidate_name} (${c.unit_id})`;
+                tally[c.portfolio][key] = 0;
+            });
+
+            votes.forEach(v => {
+                for (let portfolio in tally) {
+                    if (v[portfolio] && tally[portfolio][v[portfolio]] !== undefined) {
+                        tally[portfolio][v[portfolio]]++;
+                    }
+                }
+            });
+
+            let html = '';
+            for (let portfolio in tally) {
+                html += `<div class="category-header">${portfolio}</div>`;
+                
+                let sortedItems = Object.entries(tally[portfolio]).sort((a,b) => b[1] - a[1]);
+                sortedItems.forEach(([name, count]) => {
+                    let percent = totalVotes > 0 ? ((count / totalVotes) * 100).toFixed(1) : 0;
+                    html += `
+                        <div class="candidate-row">
+                            <div class="candidate-details">
+                                <div>~ ${name}</div>
+                                <div class="progress-bar-container"><div class="progress-bar" style="width: ${percent}%;"></div></div>
+                            </div>
+                            <div class="candidate-stats">${count} undi (${percent}%)</div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('resultsContainer').innerHTML = html;
+        }
+
+        fetchResults();
+    </script>
+</body>
+</html>
